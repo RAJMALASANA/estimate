@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="format-detection" content="telephone=no">
+    <title>Order Master</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * { 
+            box-sizing: border-box; 
+            -webkit-box-sizing: border-box; 
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
+            -webkit-tap-highlight-color: transparent; 
+        }
+        html, body {
+            width: 100%;
+            overflow-x: hidden;
+            background: #eef2f5; 
+            margin: 0; 
+            padding: env(safe-area-inset-top, 10px) 10px env(safe-area-inset-bottom, 20px) 10px; 
+            color: #333; 
+            -webkit-text-size-adjust: 100%;
+        }
+        .card { 
+            background: #fff; 
+            border-radius: 10px; 
+            padding: 12px; 
+            margin-bottom: 12px; 
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08); 
+        }
+        .header-title { 
+            font-size: 16px; 
+            font-weight: bold; 
+            color: #1e3a8a; 
+            border-bottom: 2px solid #1e3a8a; 
+            padding-bottom: 6px; 
+            margin-bottom: 10px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            gap: 8px;
+        }
+        .row { 
+            display: flex; 
+            flex-wrap: wrap; 
+            gap: 8px; 
+            margin-bottom: 8px; 
+            align-items: center; 
+        }
+        .col { 
+            flex: 1; 
+            min-width: 130px; 
+        }
+        label { 
+            display: block; 
+            font-size: 12px; 
+            font-weight: 600; 
+            color: #475569; 
+            margin-bottom: 4px; 
+        }
+        /* 16px font-size prevents iPhone Safari auto-zoom on focus */
+        input, select { 
+            width: 100%; 
+            padding: 9px 10px; 
+            font-size: 16px; 
+            border: 1px solid #cbd5e1; 
+            border-radius: 6px; 
+            background-color: #fff; 
+            color: #000; 
+            -webkit-appearance: none; 
+            appearance: none; 
+            min-height: 40px;
+        }
+        input[type="date"] {
+            display: block;
+            min-height: 40px;
+            line-height: normal;
+        }
+        select { 
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23333' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e"); 
+            background-repeat: no-repeat; 
+            background-position: right 10px center; 
+            background-size: 14px; 
+            padding-right: 30px; 
+        }
+        input[readonly] { 
+            background-color: #f1f5f9; 
+            color: #0f172a; 
+            font-weight: 600; 
+        }
+        .btn { 
+            padding: 10px 14px; 
+            font-size: 14px; 
+            font-weight: bold; 
+            border: none; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            text-align: center; 
+            touch-action: manipulation; 
+            -webkit-appearance: none; 
+            min-height: 40px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn:active { opacity: 0.85; }
+        .btn-primary { background: #2563eb; color: #fff; }
+        .btn-success { background: #16a34a; color: #fff; }
+        .btn-warning { background: #f59e0b; color: #fff; }
+        .btn-danger { background: #dc2626; color: #fff; }
+        .btn-secondary { background: #6b7280; color: #fff; }
+        .btn-whatsapp { background: #25D366; color: #fff; }
+        .btn-jpg { background: #0284c7; color: #fff; }
+        .btn-manage { background: #475569; color: #fff; padding: 8px 10px; font-size: 14px; min-width: 40px; }
+        
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            font-size: 12px; 
+            margin-top: 8px; 
+        }
+        th, td { 
+            border: 1px solid #ddd; 
+            padding: 7px 8px; 
+            text-align: left; 
+            white-space: nowrap;
+        }
+        th { background: #1e3a8a; color: #fff; }
+        
+        .modal { 
+            display: none; 
+            position: fixed; 
+            z-index: 99999; 
+            left: 0; 
+            top: 0; 
+            width: 100%; 
+            height: 100%; 
+            background: rgba(0,0,0,0.65); 
+            -webkit-backdrop-filter: blur(2px); 
+            backdrop-filter: blur(2px); 
+            overflow-y: auto; 
+            -webkit-overflow-scrolling: touch; 
+            padding: env(safe-area-inset-top, 10px) 0 env(safe-area-inset-bottom, 20px) 0;
+        }
+        .modal-manage { 
+            z-index: 100000 !important; 
+            background: rgba(0,0,0,0.75) !important; 
+        }
+        .modal-content { 
+            background: #fff; 
+            margin: 15px auto 30px auto; 
+            padding: 15px; 
+            border-radius: 10px; 
+            width: 94%; 
+            max-width: 720px; 
+            max-height: 86vh; 
+            overflow-y: auto; 
+            -webkit-overflow-scrolling: touch; 
+            position: relative; 
+        }
+        .modal-header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            border-bottom: 1px solid #eee; 
+            padding-bottom: 8px; 
+            margin-bottom: 12px; 
+        }
+        .close-btn { 
+            font-size: 28px; 
+            font-weight: bold; 
+            border: none; 
+            background: none; 
+            cursor: pointer; 
+            color: #64748b; 
+            padding: 0 8px; 
+            line-height: 1;
+            min-height: 36px;
+        }
+        .alert-box { 
+            background: #fff; 
+            border-radius: 10px; 
+            padding: 20px; 
+            width: 85%; 
+            max-width: 320px; 
+            margin: 25vh auto 0; 
+            text-align: center; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.25); 
+        }
+        
+        /* Report Layout */
+        #reportView { 
+            display: none; 
+            background: #fff; 
+            padding: 6px; 
+            border-radius: 8px; 
+            width: 100%; 
+        }
+        .report-container { 
+            width: 100%; 
+            max-width: 580px; 
+            border: 1px solid #444; 
+            padding: 6px; 
+            background: #fff; 
+            margin: 0 auto; 
+            box-sizing: border-box; 
+        }
+        .report-header { 
+            text-align: center; 
+            border: 1px solid #444; 
+            padding: 3px; 
+            font-weight: bold; 
+            font-size: 12px; 
+            letter-spacing: 0.5px; 
+            margin-bottom: 3px; 
+        }
+        .report-table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            font-size: 8.5px; 
+            margin-top: 2px; 
+            table-layout: fixed; 
+        }
+        .report-table th, .report-table td { 
+            border: 0.5px solid #666; 
+            padding: 2px 3px; 
+            color: #000; 
+            word-wrap: break-word; 
+            white-space: normal;
+        }
+        .report-table th { background: #f0f0f0; text-align: center; }
+        
+        .summary-box-wrapper { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 3px; 
+            justify-content: center; 
+            align-items: center; 
+            padding: 3px 2px; 
+            height: 100%; 
+        }
+        .badge-light-red { background: #fee2e2; color: #991b1b; border: 0.5px solid #f87171; padding: 2.5px 6px; font-weight: bold; text-align: center; font-size: 8.5px; border-radius: 3px; width: 95%; }
+        .badge-light-green { background: #dcfce7; color: #166534; border: 0.5px solid #4ade80; padding: 2.5px 6px; font-weight: bold; text-align: center; font-size: 8.5px; border-radius: 3px; width: 95%; }
+        .badge-light-yellow { background: #fef9c3; color: #854d0e; border: 0.5px solid #facc15; padding: 2.5px 6px; font-weight: bold; text-align: center; font-size: 8.5px; border-radius: 3px; width: 95%; }
+
+        @media print {
+            body { background: #fff; padding: 0; margin: 0; }
+            #mainAppView, .modal, .no-print { display: none !important; }
+            #reportView { display: block !important; padding: 0; }
+            .report-container { width: 100% !important; max-width: 100% !important; border: 1px solid #000 !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="mainAppView">
+        <div class="card">
+            <div class="header-title">
+                <span>Order Master (DEMO 2026-27)</span>
+                <button type="button" class="btn btn-warning" style="padding: 6px 10px; font-size: 13px; min-height: 34px;" onclick="openSearchModal()">🔍 Search</button>
+            </div>
+            <div class="row">
+                <div class="col" style="max-width: 105px;">
+                    <label>Sr. No.</label>
+                    <input type="text" id="srNo" value="0001" readonly>
+                </div>
+                <div class="col" style="max-width: 155px;">
+                    <label>Date</label>
+                    <input type="date" id="orderDate">
+                </div>
+                <div class="col">
+                    <label>Ref. By</label>
+                    <div style="display: flex; gap: 4px;">
+                        <select id="refBySelect"><option value="">Select Ref By</option></select>
+                        <button type="button" class="btn btn-manage" onclick="openMasterManager('refby')">⚙️</button>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col">
+                    <label>Party Name</label>
+                    <div style="display: flex; gap: 4px;">
+                        <select id="partySelect" onchange="onPartyChange()"><option value="">Select Party</option></select>
+                        <button type="button" class="btn btn-manage" onclick="openMasterManager('party')">⚙️</button>
+                    </div>
+                </div>
+                <div class="col">
+                    <label>City / Location</label>
+                    <input type="text" id="partyCity" placeholder="City / State" readonly>
+                </div>
+                <div class="col">
+                    <label>Note / Remarks</label>
+                    <input type="text" id="orderNote" placeholder="Enter Note / Remarks">
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-weight: bold; font-size: 14px;">Item Details</span>
+                <button type="button" class="btn btn-primary" style="min-height: 36px; padding: 6px 12px;" onclick="openItemModal()">+ Add Item</button>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Category</th>
+                            <th>Surface</th>
+                            <th>Size</th>
+                            <th>Grade</th>
+                            <th>Qty</th>
+                            <th>Sq.Ft</th>
+                            <th>Rate/Sq.Ft</th>
+                            <th>Net Rate</th>
+                            <th>Net Amt</th>
+                            <th>Bill Rate</th>
+                            <th>Bill Amt</th>
+                            <th>Cash Rate</th>
+                            <th>Cash Amt</th>
+                            <th>Weight</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="itemTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="row">
+                <div class="col">
+                    <label>Total Qty</label>
+                    <input type="number" id="totQty" value="0" readonly>
+                </div>
+                <div class="col">
+                    <label>Total Weight (Kg)</label>
+                    <input type="number" id="totWeight" value="0.00" readonly>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col">
+                    <label>Bill Amount</label>
+                    <input type="text" id="billAmt" value="0" readonly>
+                </div>
+                <div class="col">
+                    <label>Cash Amount</label>
+                    <input type="text" id="cashAmt" value="0" readonly>
+                </div>
+                <div class="col">
+                    <label>Gross Amount</label>
+                    <input type="text" id="grossAmt" value="0" readonly>
+                </div>
+            </div>
+            <hr style="border: 0; border-top: 1px dashed #ccc; margin: 10px 0;">
+            <div class="row">
+                <div class="col" style="max-width: 90px;">
+                    <label>Ins. %</label>
+                    <input type="text" inputmode="decimal" id="insPer" value="0.00" oninput="calculateFinalTotals()">
+                </div>
+                <div class="col">
+                    <label>Ins. Amt</label>
+                    <input type="text" id="insAmt" value="0.00" readonly>
+                </div>
+                <div class="col" style="max-width: 90px;">
+                    <label>Tax %</label>
+                    <input type="text" inputmode="decimal" id="taxPer" value="18" oninput="calculateFinalTotals()">
+                </div>
+                <div class="col">
+                    <label>Tax Amt</label>
+                    <input type="text" id="taxAmt" value="0.00" readonly>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col">
+                    <label>Discount Amt</label>
+                    <input type="text" inputmode="decimal" id="discountAmt" value="0" oninput="calculateFinalTotals()">
+                </div>
+                <div class="col" style="max-width: 140px;">
+                    <label>&nbsp;</label>
+                    <label style="display:flex; align-items:center; gap:6px; margin-top:4px; cursor:pointer; min-height: 36px;">
+                        <input type="checkbox" id="chkPlusPlus" checked onchange="onPlusPlusToggle()" style="width:20px; height:20px; min-height:20px; -webkit-appearance:checkbox; appearance:checkbox;">
+                        <span id="lblPlusPlus" style="font-weight: bold; font-size: 13px; color: #16a34a;">Tax Paid</span>
+                    </label>
+                </div>
+                <div class="col">
+                    <label>Transport / Other</label>
+                    <input type="text" inputmode="decimal" id="otherAmt" value="0" oninput="calculateFinalTotals()">
+                </div>
+            </div>
+            <div class="row">
+                <div class="col">
+                    <label>Net Bill Amount</label>
+                    <input type="text" id="netBillAmt" value="0" readonly>
+                </div>
+                <div class="col">
+                    <label>Net Cash Amount</label>
+                    <input type="text" id="netCashAmt" value="0" readonly>
+                </div>
+                <div class="col">
+                    <label style="color:#dc2626;">Total Final Amount</label>
+                    <input type="text" id="finalTotalAmt" value="0" style="color:#dc2626; font-size:16px; font-weight:bold;" readonly>
+                </div>
+            </div>
+            <div style="display: flex; gap: 8px; margin-top: 15px;">
+                <button type="button" class="btn btn-success" style="flex:1;" onclick="onSaveButtonClick()">Save Order</button>
+                <button type="button" class="btn btn-secondary" style="flex:1;" onclick="newFreshOrder()">+ New Order</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert Modal -->
+    <div id="modalRecordInserted" class="modal">
+        <div class="alert-box">
+            <h4 style="margin:0 0 10px; color:#1e3a8a;">DEMO</h4>
+            <p style="margin:0 0 15px;">Record Inserted & Saved.</p>
+            <button type="button" class="btn btn-primary" style="width: 100px;" onclick="onRecordInsertedOk()">Ok</button>
+        </div>
+    </div>
+
+    <!-- Print Prompt Modal -->
+    <div id="modalPrintConfirm" class="modal">
+        <div class="alert-box">
+            <h4 style="margin:0 0 10px; color:#1e3a8a;">DEMO</h4>
+            <p style="margin:0 0 15px;">Are You Sure, You want to Print ?</p>
+            <div style="display: flex; gap: 10px; justify-content: center;">
+                <button type="button" class="btn btn-primary" style="flex:1;" onclick="onPrintConfirmYes()">Yes</button>
+                <button type="button" class="btn btn-secondary" style="flex:1;" onclick="onPrintConfirmNo()">No</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Modal -->
+    <div id="searchModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 style="margin:0; font-size:16px;">Search Saved Orders</h3>
+                <button type="button" class="close-btn" onclick="closeSearchModal()">&times;</button>
+            </div>
+            <div class="row">
+                <div class="col">
+                    <label>Filter By Order No</label>
+                    <select id="searchOrderNoSelect" onchange="filterOrdersList()"></select>
+                </div>
+                <div class="col">
+                    <label>Filter By Party</label>
+                    <select id="searchPartySelect" onchange="filterOrdersList()"></select>
+                </div>
+            </div>
+            <div class="table-wrap" style="max-height: 340px; margin-top: 8px;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Sr No</th>
+                            <th>Date</th>
+                            <th>Ref By</th>
+                            <th>Party</th>
+                            <th>Qty</th>
+                            <th>Note</th>
+                            <th>Total</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="savedOrdersTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Master Manager Modal -->
+    <div id="masterManagerModal" class="modal modal-manage">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="managerModalTitle" style="margin:0; font-size:16px;">Manage Masters</h3>
+                <button type="button" class="close-btn" onclick="closeMasterManager()">&times;</button>
+            </div>
+            <div style="background: #f8fafc; padding: 10px; border-radius: 6px; border: 1px solid #e2e8f0; margin-bottom: 10px;">
+                <b id="managerAddTitle" style="font-size: 13px; color: #1e3a8a;">Add / Edit Item</b>
+                <input type="hidden" id="mgrEditIndex" value="-1">
+                <input type="hidden" id="mgrType" value="">
+                <div id="managerInputFields" style="margin-top: 6px;"></div>
+                <button type="button" class="btn btn-success" style="margin-top: 8px; width: 100%;" onclick="saveMasterItem()">Save Master Item</button>
+            </div>
+            <div class="table-wrap" style="max-height: 220px;">
+                <table>
+                    <thead><tr id="mgrTableHead"></tr></thead>
+                    <tbody id="mgrTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report View (Preview Screen) -->
+    <div id="reportView">
+        <div class="no-print" style="display:flex; justify-content:center; gap:6px; margin-bottom:8px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-whatsapp" style="font-size:12px; padding:6px 10px; min-height:36px;" onclick="shareAsJpgImage()">WhatsApp JPG</button>
+            <button type="button" class="btn btn-jpg" style="font-size:12px; padding:6px 10px; min-height:36px;" onclick="downloadAsJpgImage()">Save JPG</button>
+            <button type="button" class="btn btn-primary" style="font-size:12px; padding:6px 10px; min-height:36px;" onclick="window.print()">Print / PDF</button>
+            <button type="button" class="btn btn-secondary" style="font-size:12px; padding:6px 10px; min-height:36px;" onclick="closeReport()">Close</button>
+        </div>
+        <div class="report-container" id="reportCaptureArea">
+            <div class="report-header">ESTIMATE</div>
+            <table style="width: 100%; font-size: 8.5px; margin-bottom: 3px; border:none;">
+                <tr>
+                    <td style="border:none; width: 60%; padding: 1px; vertical-align: top; white-space: normal;">
+                        <b>M/s - <span id="rParty"></span></b><br>
+                        <b>City - <span id="rCity"></span></b> &nbsp;|&nbsp; <b>Note - <span id="rNote"></span></b>
+                    </td>
+                    <td style="border:none; width: 40%; text-align: right; padding: 1px; vertical-align: top; white-space: normal;">
+                        <b>Sr. No. : <span id="rSrNo"></span></b><br>
+                        <b>Date : <span id="rDate"></span></b>
+                    </td>
+                </tr>
+            </table>
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th style="width:4%;">No.</th>
+                        <th style="width:22%;">Category</th>
+                        <th style="width:16%;">Surface</th>
+                        <th style="width:9%;">Size</th>
+                        <th style="width:8%;">Grade</th>
+                        <th style="width:7%;">Qty</th>
+                        <th style="width:10%;">Rate/Sq.Ft</th>
+                        <th style="width:7%;">Net Rate</th>
+                        <th style="width:7%;">Bill Rate</th>
+                        <th style="width:10%;">Amount</th>
+                    </tr>
+                </thead>
+                <tbody id="rTableBody"></tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3"><b>Ref. By: <span id="rRefBy"></span></b></td>
+                        <td colspan="2"><b>Weight: <span id="rWeight"></span></b></td>
+                        <td style="text-align: center;"><b><span id="rQty"></span></b></td>
+                        <td colspan="3" style="text-align: right; background: #f0f0f0;"><b>Total Amount</b></td>
+                        <td style="text-align: right;"><b><span id="rTotItemAmt">0</span></b></td>
+                    </tr>
+                    <tr>
+                        <td colspan="6" rowspan="4" style="padding: 2px; vertical-align: middle; background: #fdfdfd;">
+                            <div class="summary-box-wrapper">
+                                <div class="badge-light-red">
+                                    Bill Amt : <span id="rBillAmt">0</span>
+                                </div>
+                                <div class="badge-light-green">
+                                    Cash Amt : <span id="rCashAmt">0</span>
+                                </div>
+                                <div class="badge-light-yellow">
+                                    Grand Total : <span id="rGrandTotal">0</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td colspan="4">Tax <span id="rTaxPer"></span>% : <span id="rTaxAmt"></span> <span id="rTaxPaidStatus" style="font-size:7px; color:#16a34a; font-weight:bold;"></span></td>
+                    </tr>
+                    <tr>
+                        <td colspan="4">Ins <span id="rInsPer"></span>% : <span id="rInsAmt"></span></td>
+                    </tr>
+                    <tr>
+                        <td colspan="4">Discount : <span id="rDiscAmt"></span></td>
+                    </tr>
+                    <tr>
+                        <td colspan="4">Transport : <span id="rTransAmt"></span></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <!-- Item Entry Modal -->
+    <div id="itemModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle" style="margin:0; font-size:16px;">Order Detail Entry</h3>
+                <button type="button" class="close-btn" onclick="closeItemModal()">&times;</button>
+            </div>
+            <input type="hidden" id="editIndex" value="-1">
+            <div class="row">
+                <div class="col">
+                    <label>Category</label>
+                    <div style="display:flex; gap:4px;">
+                        <select id="mCategory"></select>
+                        <button type="button" class="btn btn-manage" onclick="openMasterManager('category')">⚙️</button>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col">
+                    <label>Surface</label>
+                    <div style="display:flex; gap:4px;">
+                        <select id="mSurface"></select>
+                        <button type="button" class="btn btn-manage" onclick="openMasterManager('surface')">⚙️</button>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col">
+                    <label>Size</label>
+                    <div style="display:flex; gap:4px;">
+                        <select id="mSize" onchange="onSizeSelectChange()"></select>
+                        <button type="button" class="btn btn-manage" onclick="openMasterManager('size')">⚙️</button>
+                    </div>
+                </div>
+                <div class="col">
+                    <label>Grade</label>
+                    <div style="display:flex; gap:4px;">
+                        <select id="mGrade"></select>
+                        <button type="button" class="btn btn-manage" onclick="openMasterManager('grade')">⚙️</button>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col">
+                    <label>Qty (Box) (e.g. =10+5)</label>
+                    <input type="text" id="mQty" value="100" onblur="evaluateInputExpression(this); calcModalFields();" oninput="calcModalFields()">
+                </div>
+                <div class="col">
+                    <label>Sq. Fit</label>
+                    <input type="number" id="mSqft" readonly>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col">
+                    <label>Net Rate (e.g. =10*5)</label>
+                    <input type="text" id="mNetRate" value="0.00" onblur="evaluateInputExpression(this); calcModalFields();" oninput="calcModalFields()">
+                </div>
+                <div class="col">
+                    <label>Rate/Sq.Ft.</label>
+                    <input type="text" id="mRatePerSqft" value="0.00" readonly>
+                </div>
+                <div class="col">
+                    <label>Net Amount (Round)</label>
+                    <input type="text" id="mNetAmt" readonly>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col">
+                    <label>Bill Rate (e.g. =10*5)</label>
+                    <input type="text" id="mBillRate" value="0.00" onblur="evaluateInputExpression(this); calcModalFields();" oninput="calcModalFields()">
+                </div>
+                <div class="col">
+                    <label>Bill Amount (Round)</label>
+                    <input type="text" id="mBillAmt" readonly>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col">
+                    <label>Cash Rate</label>
+                    <input type="text" id="mCashRate" readonly>
+                </div>
+                <div class="col">
+                    <label>Cash Amount (Round)</label>
+                    <input type="text" id="mCashAmt" readonly>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col">
+                    <label>Weight (Per Box)</label>
+                    <input type="number" id="mWeight" readonly>
+                </div>
+                <div class="col">
+                    <label>Total Weight</label>
+                    <input type="number" id="mTotWeight" readonly>
+                </div>
+            </div>
+            <div style="display: flex; gap: 8px; margin-top: 12px;">
+                <button type="button" id="btnModalSaveItem" class="btn btn-success" style="flex:1;" onclick="saveItemToTable()">Save Item</button>
+                <button type="button" class="btn btn-secondary" style="flex:1;" onclick="closeItemModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var itemsList = [];
+        var memoryFallbackStorage = {};
+
+        // Safe Storage Wrapper for iPhone Safari (handles Private Mode / file:// restrictions)
+        function safeGetItem(key) {
+            try {
+                return window.localStorage.getItem(key);
+            } catch (e) {
+                return memoryFallbackStorage[key] || null;
+            }
+        }
+
+        function safeSetItem(key, val) {
+            try {
+                window.localStorage.setItem(key, val);
+            } catch (e) {
+                memoryFallbackStorage[key] = val;
+            }
+        }
+
+        var defaultMasters = {
+            parties: [{ name: "A ONE GRANITE & TILES", city: "MALAPPURAM (KERALA)" }],
+            refBys: ["DIRECT", "AGENT 1", "AGENT 2"],
+            categories: ["WALL TILES", "GVT", "GLAZED VITRIFIED TILES"],
+            surfaces: ["GLOSSY", "MATT", "HIGH GLOSS", "CARVING", "BOOKMATCH", "SATIN", "RUSTIC", "PUNCH", "POLISHED"],
+            sizes: [
+                { name: "12X18", sqft: 1.00, weight: 10.8 },
+                { name: "600X1200 MM", sqft: 23.25, weight: 28.0 }
+            ],
+            grades: ["PREMIUM", "STANDARD"]
+        };
+
+        function getTodayDateString() {
+            var d = new Date();
+            var month = '' + (d.getMonth() + 1);
+            var day = '' + d.getDate();
+            var year = d.getFullYear();
+            if (month.length < 2) month = '0' + month;
+            if (day.length < 2) day = '0' + day;
+            return [year, month, day].join('-');
+        }
+
+        function formatDateToDDMMYYYY(dateStr) {
+            if(!dateStr) return '';
+            var p = dateStr.split('-');
+            if(p.length === 3) {
+                return p[2] + '/' + p[1] + '/' + p[0];
+            }
+            return dateStr;
+        }
+
+        // Apple Safari Safe Arithmetic Evaluator (Avoids new Function CSP issues on iOS)
+        function evaluateSafeMath(str) {
+            if(str === null || str === undefined) return 0;
+            str = ('' + str).trim();
+            if(!str) return 0;
+            if(str.charAt(0) === '=') str = str.substring(1);
+            
+            var clean = str.replace(/[^0-9+\-*/().]/g, '');
+            if(!clean) return 0;
+
+            try {
+                // Safe Shunting-yard / recursive parser without eval/Function
+                var tokens = clean.match(/(\d+\.?\d*|\.\d+|[+\-*/()])/g);
+                if(!tokens) return parseFloat(clean) || 0;
+                var pos = 0;
+                function parseExpr() {
+                    var left = parseTerm();
+                    while (pos < tokens.length && (tokens[pos] === '+' || tokens[pos] === '-')) {
+                        var op = tokens[pos++];
+                        var right = parseTerm();
+                        left = (op === '+') ? (left + right) : (left - right);
+                    }
+                    return left;
+                }
+                function parseTerm() {
+                    var left = parseFactor();
+                    while (pos < tokens.length && (tokens[pos] === '*' || tokens[pos] === '/')) {
+                        var op = tokens[pos++];
+                        var right = parseFactor();
+                        if (op === '/') {
+                            left = right !== 0 ? (left / right) : 0;
+                        } else {
+                            left = left * right;
+                        }
+                    }
+                    return left;
+                }
+                function parseFactor() {
+                    if (tokens[pos] === '+') { pos++; return parseFactor(); }
+                    if (tokens[pos] === '-') { pos++; return -parseFactor(); }
+                    if (tokens[pos] === '(') {
+                        pos++;
+                        var val = parseExpr();
+                        if (tokens[pos] === ')') pos++;
+                        return val;
+                    }
+                    return parseFloat(tokens[pos++]) || 0;
+                }
+                var res = parseExpr();
+                return isNaN(res) || !isFinite(res) ? 0 : res;
+            } catch(e) {
+                return parseFloat(clean) || 0;
+            }
+        }
+
+        function evaluateInputExpression(inputElem) {
+            var val = (inputElem.value || '').trim();
+            if(val.indexOf('=') === 0 || /[+\-*/]/.test(val)) {
+                var res = evaluateSafeMath(val);
+                if(!isNaN(res)) {
+                    if (inputElem.id === 'mQty') {
+                        inputElem.value = parseFloat(res);
+                    } else {
+                        inputElem.value = parseFloat(res).toFixed(2);
+                    }
+                }
+            }
+        }
+
+        function parseRate(val) {
+            if(typeof val === 'number') return val;
+            return evaluateSafeMath(val);
+        }
+
+        function getMasters() {
+            try {
+                var m = safeGetItem('my_order_masters_db');
+                if(!m) {
+                    safeSetItem('my_order_masters_db', JSON.stringify(defaultMasters));
+                    return JSON.parse(JSON.stringify(defaultMasters));
+                }
+                var parsed = JSON.parse(m);
+                if(!parsed.surfaces) {
+                    parsed.surfaces = defaultMasters.surfaces;
+                    safeSetItem('my_order_masters_db', JSON.stringify(parsed));
+                }
+                return parsed;
+            } catch(e) {
+                return JSON.parse(JSON.stringify(defaultMasters));
+            }
+        }
+
+        function saveMasters(m) {
+            safeSetItem('my_order_masters_db', JSON.stringify(m));
+            populateAllDropdowns();
+        }
+
+        function populateAllDropdowns() {
+            var m = getMasters();
+            var pSel = document.getElementById('partySelect');
+            var currParty = pSel.value;
+            pSel.innerHTML = '<option value="">Select Party</option>';
+            m.parties.forEach(function(p) {
+                var opt = document.createElement('option');
+                opt.value = p.name; opt.text = p.name;
+                opt.setAttribute('data-city', p.city || '');
+                pSel.add(opt);
+            });
+            if(currParty) pSel.value = currParty;
+
+            var rSel = document.getElementById('refBySelect');
+            var currRef = rSel.value;
+            rSel.innerHTML = '<option value="">Select Ref By</option>';
+            (m.refBys || []).forEach(function(r) {
+                var opt = document.createElement('option');
+                opt.value = r; opt.text = r;
+                rSel.add(opt);
+            });
+            if(currRef) rSel.value = currRef;
+
+            var cSel = document.getElementById('mCategory');
+            var currCat = cSel.value;
+            cSel.innerHTML = '';
+            m.categories.forEach(function(c) {
+                var opt = document.createElement('option');
+                opt.value = c; opt.text = c;
+                cSel.add(opt);
+            });
+            if(currCat) cSel.value = currCat;
+
+            var surfSel = document.getElementById('mSurface');
+            var currSurf = surfSel.value;
+            surfSel.innerHTML = '';
+            (m.surfaces || []).forEach(function(s) {
+                var opt = document.createElement('option');
+                opt.value = s; opt.text = s;
+                surfSel.add(opt);
+            });
+            if(currSurf) surfSel.value = currSurf;
+
+            var sSel = document.getElementById('mSize');
+            var currSize = sSel.value;
+            sSel.innerHTML = '<option value="">Select Size</option>';
+            m.sizes.forEach(function(s) {
+                var opt = document.createElement('option');
+                opt.value = s.name; opt.text = s.name;
+                opt.setAttribute('data-sqft', s.sqft);
+                opt.setAttribute('data-weight', s.weight);
+                sSel.add(opt);
+            });
+            if(currSize) sSel.value = currSize;
+
+            var gSel = document.getElementById('mGrade');
+            var currGrade = gSel.value;
+            gSel.innerHTML = '';
+            m.grades.forEach(function(g) {
+                var opt = document.createElement('option');
+                opt.value = g; opt.text = g;
+                gSel.add(opt);
+            });
+            if(currGrade) gSel.value = currGrade;
+        }
+
+        function initApp() {
+            populateAllDropdowns();
+            newFreshOrder();
+            setupEnterKeyNavigation();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+
+        function setupEnterKeyNavigation() {
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' || e.keyCode === 13) {
+                    var target = e.target;
+                    if (target.tagName === 'INPUT' || target.tagName === 'SELECT') {
+                        if (target.type === 'button' || target.type === 'submit') return;
+                        
+                        if (target.id === 'mQty' || target.id === 'mNetRate' || target.id === 'mBillRate') {
+                            evaluateInputExpression(target);
+                            calcModalFields();
+                        }
+
+                        e.preventDefault();
+                        
+                        var container = target.closest('.modal') || document.getElementById('mainAppView');
+                        var focusable = Array.prototype.slice.call(container.querySelectorAll('input:not([readonly]):not([type="hidden"]), select, button.btn-success, button.btn-primary'))
+                                             .filter(function(el) { return el.offsetParent !== null; });
+                        
+                        var index = focusable.indexOf(target);
+                        if (index > -1 && index + 1 < focusable.length) {
+                            focusable[index + 1].focus();
+                            if (focusable[index + 1].select) focusable[index + 1].select();
+                        }
+                    }
+                }
+            });
+        }
+
+        function getSavedOrders() {
+            try {
+                return JSON.parse(safeGetItem('my_orders_db') || '[]');
+            } catch(e) {
+                return [];
+            }
+        }
+
+        function saveOrdersToStorage(orders) {
+            safeSetItem('my_orders_db', JSON.stringify(orders));
+        }
+
+        function getNextSrNo() {
+            var orders = getSavedOrders();
+            if (orders.length === 0) return "0001";
+            var maxSr = 0;
+            orders.forEach(function(o) {
+                var num = parseInt(o.srNo, 10);
+                if (num > maxSr) maxSr = num;
+            });
+            var nextStr = '' + (maxSr + 1);
+            while (nextStr.length < 4) nextStr = '0' + nextStr;
+            return nextStr;
+        }
+
+        function newFreshOrder() {
+            itemsList = [];
+            renderTable();
+            document.getElementById('srNo').value = getNextSrNo();
+            document.getElementById('orderDate').value = getTodayDateString();
+            document.getElementById('partySelect').value = '';
+            document.getElementById('partyCity').value = '';
+            document.getElementById('orderNote').value = '';
+            document.getElementById('refBySelect').value = '';
+            document.getElementById('discountAmt').value = '0';
+            document.getElementById('otherAmt').value = '0';
+            document.getElementById('insPer').value = '0.00';
+            document.getElementById('taxPer').value = '18';
+            document.getElementById('chkPlusPlus').checked = true;
+            onPlusPlusToggle();
+        }
+
+        function onPartyChange() {
+            var sel = document.getElementById('partySelect');
+            var city = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].getAttribute('data-city') : '';
+            document.getElementById('partyCity').value = city || '';
+        }
+
+        function openItemModal() {
+            document.getElementById('editIndex').value = "-1";
+            document.getElementById('modalTitle').innerText = "Order Detail Entry (Add)";
+            document.getElementById('mQty').value = "100";
+            document.getElementById('mNetRate').value = "";
+            document.getElementById('mRatePerSqft').value = "0.00";
+            document.getElementById('mBillRate').value = "";
+            document.getElementById('itemModal').style.display = 'block';
+            onSizeSelectChange();
+        }
+
+        function closeItemModal() {
+            document.getElementById('itemModal').style.display = 'none';
+        }
+
+        function onSizeSelectChange() {
+            var sel = document.getElementById('mSize');
+            var selectedOption = sel.options[sel.selectedIndex];
+            if(selectedOption && selectedOption.value !== "") {
+                document.getElementById('mSqft').value = selectedOption.getAttribute('data-sqft') || 0;
+                document.getElementById('mWeight').value = selectedOption.getAttribute('data-weight') || 0;
+            } else {
+                document.getElementById('mSqft').value = 0;
+                document.getElementById('mWeight').value = 0;
+            }
+            calcModalFields();
+        }
+
+        function calcModalFields() {
+            var qty = parseRate(document.getElementById('mQty').value);
+            var sqft = parseFloat(document.getElementById('mSqft').value) || 0;
+            var netRate = parseRate(document.getElementById('mNetRate').value);
+            var billRate = parseRate(document.getElementById('mBillRate').value);
+            var weight = parseFloat(document.getElementById('mWeight').value) || 0;
+
+            var ratePerSqft = sqft > 0 ? (netRate / sqft).toFixed(2) : "0.00";
+            var cashRate = netRate - billRate;
+            var netAmt = Math.round(netRate * qty);
+            var billAmt = Math.round(billRate * qty);
+            var cashAmt = Math.round(cashRate * qty);
+            var totWeight = qty * weight;
+
+            document.getElementById('mRatePerSqft').value = ratePerSqft;
+            document.getElementById('mCashRate').value = cashRate.toFixed(2);
+            document.getElementById('mNetAmt').value = netAmt;
+            document.getElementById('mBillAmt').value = billAmt;
+            document.getElementById('mCashAmt').value = cashAmt;
+            document.getElementById('mTotWeight').value = totWeight.toFixed(2);
+        }
+
+        function saveItemToTable() {
+            evaluateInputExpression(document.getElementById('mQty'));
+            evaluateInputExpression(document.getElementById('mNetRate'));
+            evaluateInputExpression(document.getElementById('mBillRate'));
+            calcModalFields();
+
+            var cat = document.getElementById('mCategory').value;
+            var surf = document.getElementById('mSurface').value;
+            var size = document.getElementById('mSize').value;
+            var grade = document.getElementById('mGrade').value;
+            if(!size) return alert("Size સિલેક્ટ કરો");
+
+            var qty = parseRate(document.getElementById('mQty').value);
+            var sqft = parseFloat(document.getElementById('mSqft').value) || 0;
+            var netRate = parseRate(document.getElementById('mNetRate').value);
+            var billRate = parseRate(document.getElementById('mBillRate').value);
+            var cashRate = netRate - billRate;
+            var ratePerSqft = sqft > 0 ? parseFloat((netRate / sqft).toFixed(2)) : 0;
+
+            var item = {
+                category: cat,
+                surface: surf,
+                size: size,
+                grade: grade,
+                qty: qty,
+                sqft: sqft,
+                ratePerSqft: ratePerSqft,
+                singleWeight: parseFloat(document.getElementById('mWeight').value) || 0,
+                netRate: netRate,
+                netAmt: Math.round(netRate * qty),
+                billRate: billRate,
+                billAmt: Math.round(billRate * qty),
+                cashRate: cashRate,
+                cashAmt: Math.round(cashRate * qty),
+                weight: parseFloat(document.getElementById('mTotWeight').value) || 0
+            };
+
+            var editIdx = parseInt(document.getElementById('editIndex').value, 10);
+            if(editIdx >= 0) {
+                itemsList[editIdx] = item;
+            } else {
+                itemsList.push(item);
+            }
+            renderTable();
+            closeItemModal();
+        }
+
+        function renderTable() {
+            var tbody = document.getElementById('itemTableBody');
+            tbody.innerHTML = '';
+            var tQty = 0, tWeight = 0, tBill = 0, tCash = 0, tGross = 0;
+            itemsList.forEach(function(it, index) {
+                tQty += it.qty; tWeight += it.weight; tBill += it.billAmt; tCash += it.cashAmt; tGross += it.netAmt;
+                var rateSqftDisplay = it.ratePerSqft ? it.ratePerSqft.toFixed(2) : (it.sqft > 0 ? (it.netRate / it.sqft).toFixed(2) : '0.00');
+                var row = '<tr>' +
+                    '<td>' + it.category + '</td><td>' + (it.surface || '-') + '</td><td>' + it.size + '</td><td>' + it.grade + '</td><td>' + it.qty + '</td><td>' + it.sqft + '</td>' +
+                    '<td>' + rateSqftDisplay + '</td>' +
+                    '<td>' + it.netRate.toFixed(2) + '</td><td>' + Math.round(it.netAmt) + '</td><td>' + it.billRate.toFixed(2) + '</td>' +
+                    '<td>' + Math.round(it.billAmt) + '</td><td>' + it.cashRate.toFixed(2) + '</td><td>' + Math.round(it.cashAmt) + '</td>' +
+                    '<td>' + it.weight.toFixed(2) + '</td>' +
+                    '<td style="display:flex; gap:4px;">' +
+                        '<button type="button" class="btn btn-warning" style="padding:4px 8px; font-size:12px; min-height:28px;" onclick="editItem(' + index + ')">Edit</button>' +
+                        '<button type="button" class="btn btn-danger" style="padding:4px 8px; font-size:12px; min-height:28px;" onclick="deleteItem(' + index + ')">Delete</button>' +
+                    '</td>' +
+                '</tr>';
+                tbody.innerHTML += row;
+            });
+            document.getElementById('totQty').value = tQty;
+            document.getElementById('totWeight').value = tWeight.toFixed(2);
+            document.getElementById('billAmt').value = Math.round(tBill);
+            document.getElementById('cashAmt').value = Math.round(tCash);
+            document.getElementById('grossAmt').value = Math.round(tGross);
+            calculateFinalTotals();
+        }
+
+        function deleteItem(index) {
+            if(confirm("શું તમારે આ આઇટમ ડિલીટ કરવી છે?")) {
+                itemsList.splice(index, 1);
+                renderTable();
+            }
+        }
+
+        function editItem(index) {
+            var it = itemsList[index];
+            document.getElementById('editIndex').value = index;
+            document.getElementById('modalTitle').innerText = "Order Detail Entry (Edit)";
+            document.getElementById('mCategory').value = it.category;
+            
+            var surfSel = document.getElementById('mSurface');
+            if(it.surface) {
+                var hasSurf = Array.prototype.slice.call(surfSel.options).some(function(o) { return o.value === it.surface; });
+                if(!hasSurf) {
+                    var optSurf = document.createElement('option');
+                    optSurf.value = it.surface; optSurf.text = it.surface;
+                    surfSel.add(optSurf);
+                }
+                surfSel.value = it.surface;
+            }
+
+            var sizeSel = document.getElementById('mSize');
+            var hasSize = Array.prototype.slice.call(sizeSel.options).some(function(o) { return o.value === it.size; });
+            if(!hasSize) {
+                var opt = document.createElement('option');
+                opt.value = it.size; opt.text = it.size;
+                opt.setAttribute('data-sqft', it.sqft);
+                opt.setAttribute('data-weight', it.singleWeight);
+                sizeSel.add(opt);
+            }
+            sizeSel.value = it.size;
+            document.getElementById('mGrade').value = it.grade;
+            document.getElementById('mQty').value = it.qty;
+            document.getElementById('mSqft').value = it.sqft;
+            document.getElementById('mWeight').value = it.singleWeight;
+            document.getElementById('mNetRate').value = it.netRate;
+            document.getElementById('mBillRate').value = it.billRate;
+            calcModalFields();
+            document.getElementById('itemModal').style.display = 'block';
+        }
+
+        function onPlusPlusToggle() {
+            var chk = document.getElementById('chkPlusPlus');
+            var lbl = document.getElementById('lblPlusPlus');
+            if (chk.checked) {
+                lbl.innerText = "Tax Paid"; lbl.style.color = "#16a34a";
+            } else {
+                lbl.innerText = "Plus Plus"; lbl.style.color = "#1e3a8a";
+            }
+            calculateFinalTotals();
+        }
+
+        function calculateFinalTotals() {
+            var billAmt = parseFloat(document.getElementById('billAmt').value) || 0;
+            var cashAmt = parseFloat(document.getElementById('cashAmt').value) || 0;
+            var insPer = parseFloat(document.getElementById('insPer').value) || 0;
+            var taxPer = parseFloat(document.getElementById('taxPer').value) || 0;
+            var discount = parseFloat(document.getElementById('discountAmt').value) || 0;
+            var other = parseFloat(document.getElementById('otherAmt').value) || 0;
+            var isTaxPaid = document.getElementById('chkPlusPlus').checked;
+
+            var insAmt = (billAmt * insPer) / 100;
+            document.getElementById('insAmt').value = insAmt.toFixed(2);
+            var taxAmt = ((billAmt + insAmt) * taxPer) / 100;
+            document.getElementById('taxAmt').value = taxAmt.toFixed(2);
+            
+            var netBill = billAmt + insAmt + taxAmt;
+            document.getElementById('netBillAmt').value = Math.round(netBill);
+
+            var netCash = 0, finalTotal = 0;
+            if (isTaxPaid) {
+                netCash = (cashAmt - discount - taxAmt) + other;
+                finalTotal = (billAmt + insAmt) + (cashAmt - discount) + other;
+            } else {
+                netCash = (cashAmt - discount) + other;
+                finalTotal = netBill + (cashAmt - discount) + other;
+            }
+            document.getElementById('netCashAmt').value = Math.round(netCash);
+            document.getElementById('finalTotalAmt').value = Math.round(finalTotal);
+        }
+
+        function onSaveButtonClick() {
+            if(itemsList.length === 0) return alert("ઓર્ડરમાં ઓછામાં ઓછી એક સાઇઝ ઉમેરો!");
+            var party = document.getElementById('partySelect').value;
+            if(!party) return alert("Party Name સિલેક્ટ કરો!");
+
+            var orderObj = {
+                srNo: document.getElementById('srNo').value,
+                orderDate: document.getElementById('orderDate').value,
+                refBy: document.getElementById('refBySelect').value,
+                party: party,
+                city: document.getElementById('partyCity').value,
+                note: document.getElementById('orderNote').value,
+                items: itemsList,
+                totQty: document.getElementById('totQty').value,
+                insPer: document.getElementById('insPer').value,
+                taxPer: document.getElementById('taxPer').value,
+                discount: document.getElementById('discountAmt').value,
+                other: document.getElementById('otherAmt').value,
+                isTaxPaid: document.getElementById('chkPlusPlus').checked,
+                finalTotal: document.getElementById('finalTotalAmt').value
+            };
+            var orders = getSavedOrders();
+            var existIndex = orders.findIndex(function(o) { return o.srNo === orderObj.srNo; });
+            if (existIndex >= 0) orders[existIndex] = orderObj; else orders.push(orderObj);
+            saveOrdersToStorage(orders);
+            document.getElementById('modalRecordInserted').style.display = 'block';
+        }
+
+        function onRecordInsertedOk() {
+            document.getElementById('modalRecordInserted').style.display = 'none';
+            document.getElementById('modalPrintConfirm').style.display = 'block';
+        }
+
+        function onPrintConfirmNo() {
+            document.getElementById('modalPrintConfirm').style.display = 'none';
+        }
+
+        function onPrintConfirmYes() {
+            document.getElementById('modalPrintConfirm').style.display = 'none';
+            generateReport();
+            document.getElementById('mainAppView').style.display = 'none';
+            document.getElementById('reportView').style.display = 'block';
+            window.scrollTo(0, 0);
+        }
+
+        function closeReport() {
+            document.getElementById('reportView').style.display = 'none';
+            document.getElementById('mainAppView').style.display = 'block';
+        }
+
+        function generateReport() {
+            document.getElementById('rParty').innerText = document.getElementById('partySelect').value;
+            document.getElementById('rCity').innerText = document.getElementById('partyCity').value || '-';
+            document.getElementById('rNote').innerText = document.getElementById('orderNote').value || '-';
+            document.getElementById('rSrNo').innerText = document.getElementById('srNo').value;
+            document.getElementById('rDate').innerText = formatDateToDDMMYYYY(document.getElementById('orderDate').value);
+            document.getElementById('rRefBy').innerText = document.getElementById('refBySelect').value || '-';
+            document.getElementById('rWeight').innerText = document.getElementById('totWeight').value;
+            document.getElementById('rQty').innerText = document.getElementById('totQty').value;
+            document.getElementById('rInsPer').innerText = document.getElementById('insPer').value;
+            document.getElementById('rInsAmt').innerText = document.getElementById('insAmt').value;
+            document.getElementById('rTaxPer').innerText = document.getElementById('taxPer').value;
+            document.getElementById('rTaxAmt').innerText = document.getElementById('taxAmt').value;
+            
+            var isTaxPaid = document.getElementById('chkPlusPlus').checked;
+            document.getElementById('rTaxPaidStatus').innerText = isTaxPaid ? "(Tax Paid)" : "";
+            document.getElementById('rDiscAmt').innerText = document.getElementById('discountAmt').value;
+            document.getElementById('rTransAmt').innerText = document.getElementById('otherAmt').value;
+            
+            document.getElementById('rBillAmt').innerText = Math.round(parseFloat(document.getElementById('netBillAmt').value) || 0);
+            document.getElementById('rCashAmt').innerText = Math.round(parseFloat(document.getElementById('netCashAmt').value) || 0);
+            document.getElementById('rGrandTotal').innerText = Math.round(parseFloat(document.getElementById('finalTotalAmt').value) || 0);
+
+            var tbody = document.getElementById('rTableBody');
+            tbody.innerHTML = '';
+            var totalItemAmt = 0;
+            itemsList.forEach(function(it, idx) {
+                totalItemAmt += it.netAmt;
+                var rateSqftDisplay = it.ratePerSqft ? it.ratePerSqft.toFixed(2) : (it.sqft > 0 ? (it.netRate / it.sqft).toFixed(2) : '0.00');
+                var tr = '<tr>' +
+                    '<td style="text-align:center;">' + (idx + 1) + '</td>' +
+                    '<td>' + it.category + '</td>' +
+                    '<td>' + (it.surface || '-') + '</td>' +
+                    '<td style="text-align:center;">' + it.size + '</td>' +
+                    '<td style="text-align:center;">' + it.grade + '</td>' +
+                    '<td style="text-align:center;">' + it.qty + '</td>' +
+                    '<td style="text-align:right; font-weight:600;">' + rateSqftDisplay + '</td>' +
+                    '<td style="text-align:right;">' + it.netRate.toFixed(2) + '</td>' +
+                    '<td style="text-align:right;">' + it.billRate.toFixed(2) + '</td>' +
+                    '<td style="text-align:right;">' + Math.round(it.netAmt) + '</td>' +
+                '</tr>';
+                tbody.innerHTML += tr;
+            });
+            document.getElementById('rTotItemAmt').innerText = Math.round(totalItemAmt);
+        }
+
+        function openSearchModal() {
+            var orders = getSavedOrders();
+            var orderNoSel = document.getElementById('searchOrderNoSelect');
+            orderNoSel.innerHTML = '<option value="">All Orders</option>';
+            var seenSr = {};
+            orders.forEach(function(o) {
+                if(!seenSr[o.srNo]) {
+                    seenSr[o.srNo] = true;
+                    var opt = document.createElement('option');
+                    opt.value = o.srNo; opt.text = "Order No: " + o.srNo;
+                    orderNoSel.add(opt);
+                }
+            });
+            var partySel = document.getElementById('searchPartySelect');
+            partySel.innerHTML = '<option value="">All Parties</option>';
+            var seenParty = {};
+            orders.forEach(function(o) {
+                if(!seenParty[o.party]) {
+                    seenParty[o.party] = true;
+                    var opt = document.createElement('option');
+                    opt.value = o.party; opt.text = o.party;
+                    partySel.add(opt);
+                }
+            });
+            filterOrdersList();
+            document.getElementById('searchModal').style.display = 'block';
+        }
+
+        function closeSearchModal() {
+            document.getElementById('searchModal').style.display = 'none';
+        }
+
+        function filterOrdersList() {
+            var selSr = document.getElementById('searchOrderNoSelect').value;
+            var selParty = document.getElementById('searchPartySelect').value;
+            var orders = getSavedOrders();
+            var tbody = document.getElementById('savedOrdersTableBody');
+            tbody.innerHTML = '';
+            var filtered = orders.filter(function(o) {
+                var matchSr = selSr ? o.srNo === selSr : true;
+                var matchParty = selParty ? o.party === selParty : true;
+                return matchSr && matchParty;
+            });
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">કોઈ સેવ કરેલ ઓર્ડર નથી.</td></tr>';
+                return;
+            }
+            filtered.forEach(function(o) {
+                var orderTotalQty = o.totQty || (o.items ? o.items.reduce(function(sum, it) { return sum + (parseFloat(it.qty) || 0); }, 0) : 0);
+                var orderNoteText = o.note ? o.note : '-';
+
+                var tr = '<tr>' +
+                    '<td><b>' + o.srNo + '</b></td>' +
+                    '<td>' + formatDateToDDMMYYYY(o.orderDate) + '</td>' +
+                    '<td>' + (o.refBy || '-') + '</td>' +
+                    '<td>' + o.party + '</td>' +
+                    '<td style="text-align:center; font-weight:bold;">' + orderTotalQty + '</td>' +
+                    '<td style="color:#555; max-width:130px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="' + (o.note || '') + '">' + orderNoteText + '</td>' +
+                    '<td>₹' + Math.round(parseFloat(o.finalTotal) || 0) + '</td>' +
+                    '<td style="display:flex; gap:4px; flex-wrap:nowrap;">' +
+                        '<button type="button" class="btn btn-primary" style="padding:4px 8px; font-size:11px; min-height:28px;" onclick="directPrintPreviewOrder(\'' + o.srNo + '\')">Preview</button>' +
+                        '<button type="button" class="btn btn-warning" style="padding:4px 8px; font-size:11px; min-height:28px;" onclick="loadOrderToForm(\'' + o.srNo + '\')">Open</button>' +
+                        '<button type="button" class="btn btn-danger" style="padding:4px 8px; font-size:11px; min-height:28px;" onclick="deleteSavedOrder(\'' + o.srNo + '\')">Delete</button>' +
+                    '</td>' +
+                '</tr>';
+                tbody.innerHTML += tr;
+            });
+        }
+
+        function directPrintPreviewOrder(srNo) {
+            loadOrderToForm(srNo);
+            generateReport();
+            document.getElementById('mainAppView').style.display = 'none';
+            document.getElementById('reportView').style.display = 'block';
+            window.scrollTo(0, 0);
+        }
+
+        function loadOrderToForm(srNo) {
+            var orders = getSavedOrders();
+            var o = orders.find(function(x) { return x.srNo === srNo; });
+            if(!o) return;
+            document.getElementById('srNo').value = o.srNo;
+            document.getElementById('orderDate').value = o.orderDate;
+            document.getElementById('refBySelect').value = o.refBy || '';
+            document.getElementById('partySelect').value = o.party;
+            document.getElementById('partyCity').value = o.city || '';
+            document.getElementById('orderNote').value = o.note || '';
+            itemsList = o.items || [];
+            document.getElementById('insPer').value = o.insPer || '0.00';
+            document.getElementById('taxPer').value = o.taxPer || '18';
+            document.getElementById('discountAmt').value = o.discount || '0';
+            document.getElementById('otherAmt').value = o.other || '0';
+            document.getElementById('chkPlusPlus').checked = o.isTaxPaid !== undefined ? !!o.isTaxPaid : true;
+            onPlusPlusToggle();
+            renderTable();
+            closeSearchModal();
+        }
+
+        function deleteSavedOrder(srNo) {
+            if(confirm("શું તમારે ઓર્ડર નં. " + srNo + " ડિલીટ કરવો છે?")) {
+                var orders = getSavedOrders().filter(function(x) { return x.srNo !== srNo; });
+                saveOrdersToStorage(orders);
+                openSearchModal();
+            }
+        }
+
+        function openMasterManager(type) {
+            document.getElementById('mgrType').value = type;
+            document.getElementById('mgrEditIndex').value = "-1";
+            var fieldsDiv = document.getElementById('managerInputFields');
+            var thead = document.getElementById('mgrTableHead');
+            var title = document.getElementById('managerModalTitle');
+            document.getElementById('managerAddTitle').innerText = "Add / Edit Item";
+
+            if(type === 'party') {
+                title.innerText = "Party Master (Manage)";
+                fieldsDiv.innerHTML = '<label>Party Name</label><input type="text" id="mgrPartyName"><label style="margin-top:6px;">City</label><input type="text" id="mgrPartyCity">';
+                thead.innerHTML = '<th>Party Name</th><th>City</th><th>Action</th>';
+            } else if(type === 'refby') {
+                title.innerText = "Ref. By Master (Manage)";
+                fieldsDiv.innerHTML = '<label>Ref By Name</label><input type="text" id="mgrRefByName">';
+                thead.innerHTML = '<th>Ref By</th><th>Action</th>';
+            } else if(type === 'surface') {
+                title.innerText = "Surface Master (Manage)";
+                fieldsDiv.innerHTML = '<label>Surface Name</label><input type="text" id="mgrSurfaceName">';
+                thead.innerHTML = '<th>Surface</th><th>Action</th>';
+            } else if(type === 'size') {
+                title.innerText = "Size Master (Manage)";
+                fieldsDiv.innerHTML = '<label>Size Name</label><input type="text" id="mgrSizeName"><label style="margin-top:6px;">Sq.Ft</label><input type="text" inputmode="decimal" id="mgrSizeSqft"><label style="margin-top:6px;">Weight</label><input type="text" inputmode="decimal" id="mgrSizeWeight">';
+                thead.innerHTML = '<th>Size</th><th>Sq.Ft</th><th>Weight</th><th>Action</th>';
+            } else if(type === 'category') {
+                title.innerText = "Category Master (Manage)";
+                fieldsDiv.innerHTML = '<label>Category Name</label><input type="text" id="mgrCatName">';
+                thead.innerHTML = '<th>Category</th><th>Action</th>';
+            } else if(type === 'grade') {
+                title.innerText = "Grade Master (Manage)";
+                fieldsDiv.innerHTML = '<label>Grade Name</label><input type="text" id="mgrGradeName">';
+                thead.innerHTML = '<th>Grade</th><th>Action</th>';
+            }
+            renderMasterList();
+            document.getElementById('masterManagerModal').style.display = 'block';
+        }
+
+        function closeMasterManager() {
+            document.getElementById('masterManagerModal').style.display = 'none';
+        }
+
+        function renderMasterList() {
+            var type = document.getElementById('mgrType').value;
+            var m = getMasters();
+            var tbody = document.getElementById('mgrTableBody');
+            tbody.innerHTML = '';
+            if(type === 'party') {
+                m.parties.forEach(function(p, idx) {
+                    tbody.innerHTML += '<tr><td>' + p.name + '</td><td>' + (p.city || '') + '</td><td style="display:flex; gap:4px;"><button type="button" class="btn btn-warning" style="padding:3px 8px; font-size:11px; min-height:26px;" onclick="editMasterRow(' + idx + ')">Edit</button><button type="button" class="btn btn-danger" style="padding:3px 8px; font-size:11px; min-height:26px;" onclick="deleteMasterRow(' + idx + ')">Delete</button></td></tr>';
+                });
+            } else if(type === 'refby') {
+                (m.refBys || []).forEach(function(r, idx) {
+                    tbody.innerHTML += '<tr><td>' + r + '</td><td style="display:flex; gap:4px;"><button type="button" class="btn btn-warning" style="padding:3px 8px; font-size:11px; min-height:26px;" onclick="editMasterRow(' + idx + ')">Edit</button><button type="button" class="btn btn-danger" style="padding:3px 8px; font-size:11px; min-height:26px;" onclick="deleteMasterRow(' + idx + ')">Delete</button></td></tr>';
+                });
+            } else if(type === 'surface') {
+                (m.surfaces || []).forEach(function(s, idx) {
+                    tbody.innerHTML += '<tr><td>' + s + '</td><td style="display:flex; gap:4px;"><button type="button" class="btn btn-warning" style="padding:3px 8px; font-size:11px; min-height:26px;" onclick="editMasterRow(' + idx + ')">Edit</button><button type="button" class="btn btn-danger" style="padding:3px 8px; font-size:11px; min-height:26px;" onclick="deleteMasterRow(' + idx + ')">Delete</button></td></tr>';
+                });
+            } else if(type === 'size') {
+                m.sizes.forEach(function(s, idx) {
+                    tbody.innerHTML += '<tr><td>' + s.name + '</td><td>' + s.sqft + '</td><td>' + s.weight + '</td><td style="display:flex; gap:4px;"><button type="button" class="btn btn-warning" style="padding:3px 8px; font-size:11px; min-height:26px;" onclick="editMasterRow(' + idx + ')">Edit</button><button type="button" class="btn btn-danger" style="padding:3px 8px; font-size:11px; min-height:26px;" onclick="deleteMasterRow(' + idx + ')">Delete</button></td></tr>';
+                });
+            } else if(type === 'category') {
+                m.categories.forEach(function(c, idx) {
+                    tbody.innerHTML += '<tr><td>' + c + '</td><td style="display:flex; gap:4px;"><button type="button" class="btn btn-warning" style="padding:3px 8px; font-size:11px; min-height:26px;" onclick="editMasterRow(' + idx + ')">Edit</button><button type="button" class="btn btn-danger" style="padding:3px 8px; font-size:11px; min-height:26px;" onclick="deleteMasterRow(' + idx + ')">Delete</button></td></tr>';
+                });
+            } else if(type === 'grade') {
+                m.grades.forEach(function(g, idx) {
+                    tbody.innerHTML += '<tr><td>' + g + '</td><td style="display:flex; gap:4px;"><button type="button" class="btn btn-warning" style="padding:3px 8px; font-size:11px; min-height:26px;" onclick="editMasterRow(' + idx + ')">Edit</button><button type="button" class="btn btn-danger" style="padding:3px 8px; font-size:11px; min-height:26px;" onclick="deleteMasterRow(' + idx + ')">Delete</button></td></tr>';
+                });
+            }
+        }
+
+        function editMasterRow(index) {
+            var type = document.getElementById('mgrType').value;
+            var m = getMasters();
+            document.getElementById('mgrEditIndex').value = index;
+            document.getElementById('managerAddTitle').innerText = "Edit Item (" + (index + 1) + ")";
+
+            if(type === 'party') {
+                document.getElementById('mgrPartyName').value = m.parties[index].name;
+                document.getElementById('mgrPartyCity').value = m.parties[index].city || '';
+            } else if(type === 'refby') {
+                document.getElementById('mgrRefByName').value = m.refBys[index];
+            } else if(type === 'surface') {
+                document.getElementById('mgrSurfaceName').value = m.surfaces[index];
+            } else if(type === 'size') {
+                document.getElementById('mgrSizeName').value = m.sizes[index].name;
+                document.getElementById('mgrSizeSqft').value = m.sizes[index].sqft;
+                document.getElementById('mgrSizeWeight').value = m.sizes[index].weight;
+            } else if(type === 'category') {
+                document.getElementById('mgrCatName').value = m.categories[index];
+            } else if(type === 'grade') {
+                document.getElementById('mgrGradeName').value = m.grades[index];
+            }
+        }
+
+        function deleteMasterRow(index) {
+            if(confirm("આ આઇટમ ડિલીટ કરવી છે?")) {
+                var type = document.getElementById('mgrType').value;
+                var m = getMasters();
+                if(type === 'party') m.parties.splice(index, 1);
+                else if(type === 'refby') m.refBys.splice(index, 1);
+                else if(type === 'surface') m.surfaces.splice(index, 1);
+                else if(type === 'size') m.sizes.splice(index, 1);
+                else if(type === 'category') m.categories.splice(index, 1);
+                else if(type === 'grade') m.grades.splice(index, 1);
+                saveMasters(m);
+                renderMasterList();
+            }
+        }
+
+        function saveMasterItem() {
+            var type = document.getElementById('mgrType').value;
+            var idx = parseInt(document.getElementById('mgrEditIndex').value, 10);
+            var m = getMasters();
+
+            if(type === 'party') {
+                var name = document.getElementById('mgrPartyName').value.trim();
+                var city = document.getElementById('mgrPartyCity').value.trim();
+                if(!name) return alert("Party Name લખો");
+                var isDup = m.parties.some(function(p, i) { return i !== idx && p.name.toLowerCase() === name.toLowerCase(); });
+                if(isDup) return alert("આ Party Name પહેલેથી ઉમેરેલ છે!");
+                var obj = { name: name, city: city };
+                if(idx >= 0) m.parties[idx] = obj; else m.parties.push(obj);
+            } else if(type === 'refby') {
+                var name = document.getElementById('mgrRefByName').value.trim();
+                if(!name) return alert("Ref By લખો");
+                if(!m.refBys) m.refBys = [];
+                var isDup = m.refBys.some(function(r, i) { return i !== idx && r.toLowerCase() === name.toLowerCase(); });
+                if(isDup) return alert("આ Ref By પહેલેથી ઉમેરેલ છે!");
+                if(idx >= 0) m.refBys[idx] = name; else m.refBys.push(name);
+            } else if(type === 'surface') {
+                var name = document.getElementById('mgrSurfaceName').value.trim();
+                if(!name) return alert("Surface લખો");
+                if(!m.surfaces) m.surfaces = [];
+                var isDup = m.surfaces.some(function(s, i) { return i !== idx && s.toLowerCase() === name.toLowerCase(); });
+                if(isDup) return alert("આ Surface પહેલેથી ઉમેરેલ છે!");
+                if(idx >= 0) m.surfaces[idx] = name; else m.surfaces.push(name);
+            } else if(type === 'size') {
+                var name = document.getElementById('mgrSizeName').value.trim();
+                var sqft = parseFloat(document.getElementById('mgrSizeSqft').value) || 0;
+                var weight = parseFloat(document.getElementById('mgrSizeWeight').value) || 0;
+                if(!name) return alert("Size લખો");
+                var isDup = m.sizes.some(function(s, i) { return i !== idx && s.name.toLowerCase() === name.toLowerCase(); });
+                if(isDup) return alert("આ Size પહેલેથી ઉમેરેલ છે!");
+                var obj = { name: name, sqft: sqft, weight: weight };
+                if(idx >= 0) m.sizes[idx] = obj; else m.sizes.push(obj);
+            } else if(type === 'category') {
+                var name = document.getElementById('mgrCatName').value.trim();
+                if(!name) return alert("Category લખો");
+                var isDup = m.categories.some(function(c, i) { return i !== idx && c.toLowerCase() === name.toLowerCase(); });
+                if(isDup) return alert("આ Category પહેલેથી ઉમેરેલ છે!");
+                if(idx >= 0) m.categories[idx] = name; else m.categories.push(name);
+            } else if(type === 'grade') {
+                var name = document.getElementById('mgrGradeName').value.trim();
+                if(!name) return alert("Grade લખો");
+                var isDup = m.grades.some(function(g, i) { return i !== idx && g.toLowerCase() === name.toLowerCase(); });
+                if(isDup) return alert("આ Grade પહેલેથી ઉમેરેલ છે!");
+                if(idx >= 0) m.grades[idx] = name; else m.grades.push(name);
+            }
+
+            saveMasters(m);
+            renderMasterList();
+            document.getElementById('mgrEditIndex').value = "-1";
+            document.getElementById('managerAddTitle').innerText = "Add / Edit Item";
+            var inputs = document.getElementById('managerInputFields').querySelectorAll('input');
+            Array.prototype.slice.call(inputs).forEach(function(i) { i.value = ''; });
+            alert("માસ્ટર ડેટા સેવ થઈ ગયો છે!");
+        }
+
+        function getReportFileName() {
+            var party = (document.getElementById('rParty').innerText || '').trim();
+            var note = (document.getElementById('rNote').innerText || '').trim();
+            
+            if (note === '-') note = '';
+
+            var fileName = party;
+            if (note) {
+                fileName += " - " + note;
+            }
+            if (!fileName) fileName = "Order_Estimate";
+            
+            fileName = fileName.replace(/[\\/:*?"<>|]/g, '_');
+            return fileName + ".jpg";
+        }
+
+        function shareAsJpgImage() {
+            var captureElement = document.getElementById('reportCaptureArea');
+            var fileName = getReportFileName();
+            var party = document.getElementById('rParty').innerText || 'Order';
+            var sr = document.getElementById('rSrNo').innerText || '0001';
+            
+            if (typeof html2canvas === 'undefined') {
+                alert("ઇન્ટરનેટ કનેક્શન ચેક કરો અથવા Print/PDF વિકલ્પ વાપરો.");
+                window.print();
+                return;
+            }
+
+            html2canvas(captureElement, { scale: 2.5, backgroundColor: "#ffffff", useCORS: true, logging: false }).then(function(canvas) {
+                if (canvas.toBlob && navigator.canShare) {
+                    canvas.toBlob(function(blob) {
+                        try {
+                            var file = new File([blob], fileName, { type: 'image/jpeg' });
+                            if (navigator.canShare({ files: [file] })) {
+                                navigator.share({ files: [file], title: fileName, text: "Estimate for " + party + " (Sr No: " + sr + ")" }).catch(function() {});
+                                return;
+                            }
+                        } catch(e) {}
+                        downloadCanvasData(canvas, fileName);
+                    }, 'image/jpeg', 0.95);
+                } else {
+                    downloadCanvasData(canvas, fileName);
+                }
+            }).catch(function() {
+                alert("Image generate error");
+            });
+        }
+
+        function downloadCanvasData(canvas, filename) {
+            var dataUrl = canvas.toDataURL('image/jpeg', 0.95);
+            var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            
+            if (isIOS) {
+                var imageWindow = window.open('', '_blank');
+                if (imageWindow) {
+                    imageWindow.document.write('<html><head><title>' + filename + '</title><meta name="viewport" content="width=device-width, initial-scale=1.0"></head><body style="margin:0;padding:12px;text-align:center;background:#1e293b;"><p style="color:#fff;font-family:-apple-system,sans-serif;font-size:14px;margin-bottom:10px;">ફોટો સેવ કરવા અથવા WhatsApp મોકલવા માટે ઇમેજ પર પ્રેસ કરી રાખો (Save to Photos / Share)</p><img src="' + dataUrl + '" style="max-width:100%;height:auto;border:1px solid #64748b;border-radius:8px;"/></body></html>');
+                    imageWindow.document.close();
+                    return;
+                }
+            }
+
+            var link = document.createElement('a');
+            link.download = filename;
+            link.href = dataUrl;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function downloadAsJpgImage() {
+            var captureElement = document.getElementById('reportCaptureArea');
+            var fileName = getReportFileName();
+            
+            if (typeof html2canvas === 'undefined') {
+                window.print();
+                return;
+            }
+
+            html2canvas(captureElement, { scale: 2.5, backgroundColor: "#ffffff", useCORS: true, logging: false }).then(function(canvas) {
+                downloadCanvasData(canvas, fileName);
+            }).catch(function(e) {
+                alert("Download Error: " + e);
+            });
+        }
+    </script>
+</body>
+</html>
